@@ -1,0 +1,4 @@
+.venv/
+.env
+model.bim
+__pycache__/

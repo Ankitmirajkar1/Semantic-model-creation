@@ -1,0 +1,6 @@
+pandas>=1.4
+pyarrow>=8.0
+pyyaml
+pytest
+requests
+python-dotenv

@@ -1,0 +1,13 @@
+tables:
+  - name: Sales
+    file: sales.csv
+    measures:
+      - name: Total Sales
+        expression: "SUM('Sales'[Amount])"
+  - name: Customers
+    file: customers.csv
+relationships:
+  - from_table: Sales
+    from_column: CustomerID
+    to_table: Customers
+    to_column: ID

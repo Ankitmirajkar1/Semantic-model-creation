@@ -1,0 +1,269 @@
+{
+  "model": {
+    "name": "GeneratedModel",
+    "culture": "en-US",
+    "tables": [
+      {
+        "name": "dim_customer",
+        "columns": [
+          {
+            "name": "customer_id",
+            "dataType": "Int64"
+          },
+          {
+            "name": "customer_name",
+            "dataType": "String"
+          },
+          {
+            "name": "segment",
+            "dataType": "String"
+          },
+          {
+            "name": "city",
+            "dataType": "String"
+          },
+          {
+            "name": "country",
+            "dataType": "Int64"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Customers",
+            "expression": "DISTINCTCOUNT('dim_customer'[customer_id])"
+          },
+          {
+            "name": "Distinct Segments",
+            "expression": "DISTINCTCOUNT('dim_customer'[segment])"
+          },
+          {
+            "name": "Customers by Country",
+            "expression": "CALCULATE(DISTINCTCOUNT('dim_customer'[customer_id]), ALLEXCEPT('dim_customer','dim_customer'[country]))"
+          }
+        ],
+        "description": "The **dim_customer** table is a master (dimension) data source that records each customer\u2019s unique ID, name, market segment, and geographic details (city and country), enabling consistent identification and analysis of customers across the organization\u2019s reporting and analytics processes."
+      },
+      {
+        "name": "dim_date",
+        "columns": [
+          {
+            "name": "date",
+            "dataType": "String"
+          },
+          {
+            "name": "year",
+            "dataType": "Int64"
+          },
+          {
+            "name": "month",
+            "dataType": "Int64"
+          },
+          {
+            "name": "day",
+            "dataType": "Int64"
+          },
+          {
+            "name": "weekday",
+            "dataType": "String"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Days",
+            "expression": "COUNTROWS('dim_date')"
+          },
+          {
+            "name": "Distinct Years",
+            "expression": "DISTINCTCOUNT('dim_date'[year])"
+          },
+          {
+            "name": "Days in Selected Month",
+            "expression": "CALCULATE(COUNTROWS('dim_date'), ALLEXCEPT('dim_date','dim_date'[year],'dim_date'[month]))"
+          }
+        ],
+        "description": "The **dim_date** table is a date dimension that standardizes calendar information for analytics, providing each date\u2019s full value along with its year, month, day, and weekday attributes to enable consistent time\u2011based reporting and trend analysis across the business."
+      },
+      {
+        "name": "dim_product",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "Int64"
+          },
+          {
+            "name": "product_name",
+            "dataType": "String"
+          },
+          {
+            "name": "category",
+            "dataType": "String"
+          },
+          {
+            "name": "subcategory",
+            "dataType": "String"
+          },
+          {
+            "name": "brand",
+            "dataType": "String"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Product Count",
+            "expression": "DISTINCTCOUNT('dim_product'[product_id])"
+          },
+          {
+            "name": "Distinct Brands",
+            "expression": "DISTINCTCOUNT('dim_product'[brand])"
+          },
+          {
+            "name": "Total Sales by Product",
+            "expression": "CALCULATE(SUM('Sales'[Amount]), USERELATIONSHIP('dim_product'[product_id],'Sales'[product_id]))"
+          }
+        ],
+        "description": "The **dim_product** table is a master\u2010data dimension that captures each product\u2019s unique identifier, name, category hierarchy (category and subcategory), and brand, enabling consistent product\u2011level reporting and analysis across the business."
+      },
+      {
+        "name": "dim_store",
+        "columns": [
+          {
+            "name": "store_id",
+            "dataType": "Int64"
+          },
+          {
+            "name": "store_name",
+            "dataType": "String"
+          },
+          {
+            "name": "city",
+            "dataType": "String"
+          },
+          {
+            "name": "region",
+            "dataType": "String"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Store Count",
+            "expression": "COUNTROWS('dim_store')"
+          },
+          {
+            "name": "Distinct Cities",
+            "expression": "DISTINCTCOUNT('dim_store'[city])"
+          },
+          {
+            "name": "Stores per Region",
+            "expression": "COUNTROWS('dim_store')"
+          }
+        ],
+        "description": "The **dim_store** table is a dimension that stores static information about each retail location, including its unique identifier, name, and geographic details (city and region). It enables analysis and reporting to segment sales, inventory, and performance metrics by individual stores and their locations."
+      },
+      {
+        "name": "fact_sales",
+        "columns": [
+          {
+            "name": "sale_id",
+            "dataType": "Int64"
+          },
+          {
+            "name": "order_date",
+            "dataType": "String"
+          },
+          {
+            "name": "customer_id",
+            "dataType": "Int64"
+          },
+          {
+            "name": "product_id",
+            "dataType": "Int64"
+          },
+          {
+            "name": "store_id",
+            "dataType": "Int64"
+          },
+          {
+            "name": "quantity",
+            "dataType": "Int64"
+          },
+          {
+            "name": "unit_price",
+            "dataType": "Int64"
+          },
+          {
+            "name": "discount",
+            "dataType": "Int64"
+          },
+          {
+            "name": "net_sales",
+            "dataType": "Int64"
+          },
+          {
+            "name": "profit",
+            "dataType": "Int64"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Net Sales",
+            "expression": "SUM('fact_sales'[net_sales])"
+          },
+          {
+            "name": "Total Profit",
+            "expression": "SUM('fact_sales'[profit])"
+          },
+          {
+            "name": "Average Discount",
+            "expression": "AVERAGE('fact_sales'[discount])"
+          }
+        ],
+        "description": "The **fact_sales** table captures each individual sales transaction at the line\u2011item level, linking the sale to its date, customer, product, and store via foreign keys and recording the quantity sold, pricing details (unit price, discount), as well as derived metrics such as net sales and profit. It serves as the core transactional fact for analyzing revenue, margin, and sales performance across time, products, customers, and locations."
+      },
+      {
+        "name": "Date",
+        "columns": [
+          {
+            "name": "DateKey",
+            "dataType": "Int64"
+          },
+          {
+            "name": "Date",
+            "dataType": "String"
+          },
+          {
+            "name": "Year",
+            "dataType": "Int32"
+          },
+          {
+            "name": "Month",
+            "dataType": "Int32"
+          },
+          {
+            "name": "Day",
+            "dataType": "Int32"
+          },
+          {
+            "name": "Quarter",
+            "dataType": "Int32"
+          },
+          {
+            "name": "DayOfWeek",
+            "dataType": "Int32"
+          },
+          {
+            "name": "WeekOfYear",
+            "dataType": "String"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Date Count",
+            "expression": "COUNTROWS('Date')"
+          }
+        ],
+        "description": "The **Date** table is a calendar dimension that provides a standardized, searchable reference for every date in the business\u2019s fiscal and calendar years, exposing attributes such as year, month, day, quarter, week\u2011of\u2011year, and day\u2011of\u2011week. It enables consistent time\u2011based reporting, filtering, and aggregation across all fact tables and analytics."
+      }
+    ],
+    "relationships": []
+  }
+}
